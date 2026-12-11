@@ -711,18 +711,21 @@ pub fn status_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
                     .unwrap_or("");
                 ui.label(egui::RichText::new(tool).size(11.5).color(t.text_dim));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "{} {:.1} ms · {} {:.1} ms · {:.0} fps",
-                            crate::i18n::tr_ctx(crate::i18n::current(), "diagnostics", "render"),
-                            app.perf.render_ms,
-                            crate::i18n::tr_ctx(crate::i18n::current(), "diagnostics", "ui"),
-                            app.perf.frame_ms,
-                            app.perf.fps
-                        ))
-                        .size(10.5)
-                        .color(t.text_disabled),
-                    );
+                    // The timings only where they fit beside the tool's name (not on a phone).
+                    if ui.available_width() > 260.0 {
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "{} {:.1} ms · {} {:.1} ms · {:.0} fps",
+                                crate::i18n::tr_ctx(crate::i18n::current(), "diagnostics", "render"),
+                                app.perf.render_ms,
+                                crate::i18n::tr_ctx(crate::i18n::current(), "diagnostics", "ui"),
+                                app.perf.frame_ms,
+                                app.perf.fps
+                            ))
+                            .size(10.5)
+                            .color(t.text_disabled),
+                        );
+                    }
                     if let Some(p) = app.hover_doc {
                         let u = app.session.general_unit();
                         ui.label(
