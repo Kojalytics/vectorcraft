@@ -131,6 +131,15 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
                         if crate::phone::is_phone() {
                             vectorcraft_ui_egui::dock::set_collapsed(&mut app, true);
                         }
+                        // Kojalytics: a visit opens a sample to try (four artboards: Pathfinder, a
+                        // gradient mesh, a live repeat, an envelope), unless documents wait to be
+                        // recovered or the page asks for `?blank`.
+                        if !query().contains("blank") && !recovery_waiting() {
+                            let sample = include_bytes!("../../../examples/feature-sheet.vectorcraft");
+                            if let Err(e) = vectorcraft_ui_egui::io::open_bytes(&mut app, "Feature Sheet.vectorcraft", sample, None) {
+                                log::error!("sample: {e}");
+                            }
+                        }
                         app
                     }
                 };
@@ -185,6 +194,11 @@ fn detect_language() {
 fn query_param(name: &str) -> Option<String> {
     let query = query();
     query.trim_start_matches('?').split('&').find_map(|kv| kv.strip_prefix(name)?.strip_prefix('=').map(str::to_string)).filter(|v| !v.is_empty())
+}
+
+/// Data Recovery kept copies of documents in this browser (its "Recover Documents" offer comes next).
+fn recovery_waiting() -> bool {
+    local_storage().is_ok_and(|s| (0..s.length().unwrap_or(0)).any(|i| s.key(i).ok().flatten().is_some_and(|k| k.starts_with(RECOVERY_PREFIX))))
 }
 
 fn query() -> String {
