@@ -299,6 +299,9 @@ pub struct Services {
     /// default one would never come back once the canvas hid it: the canvas keeps the system
     /// pointer visible next to the tool glyph ([`cursors::hide_system_pointer`], #2450).
     pub no_cursor_theme: bool,
+    /// The interface zoom while User Interface › UI Scaling is left at 100%: the web app on a
+    /// phone-sized page zooms out a little so menus and bars fit. `None` is 1; a chosen scale wins.
+    pub auto_zoom: Option<f32>,
 }
 
 /// Cached canvas raster.

@@ -124,7 +124,15 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
                         app.status("The graphics were lost and have been restarted");
                         app
                     }
-                    None => VectorcraftApp::new(Session::new(), services),
+                    None => {
+                        let mut app = VectorcraftApp::new(Session::new(), services);
+                        // A phone: the dock's panels start collapsed to their icons, so the
+                        // canvas has the width; the « above the icons expands them again.
+                        if crate::phone::is_phone() {
+                            vectorcraft_ui_egui::dock::set_collapsed(&mut app, true);
+                        }
+                        app
+                    }
                 };
                 Ok(Box::new(WebShell { app: Some(app), host, canvas: page, loss }))
             }),
@@ -139,7 +147,7 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
                 el.remove();
             }
         }
-        (Err(e), None) => notice(&[&format!("VectorKoja failed to start: {}", js_err(e)), "A browser with WebGPU or WebGL2 is required."]),
+        (Err(e), None) => notice(&[&format!("Koja Vector failed to start: {}", js_err(e)), "A browser with WebGPU or WebGL2 is required."]),
         (Err(e), Some(kept)) => {
             log::error!("vectorcraft-web: couldn't restart the graphics: {}", js_err(e));
             give_up(slot.borrow_mut().take(), kept);
@@ -169,7 +177,7 @@ fn detect_language() {
     }
     i18n::set_system_locales(tags.as_slice());
     if let Some(el) = element(LOADING_ID) {
-        el.set_text_content(Some(i18n::message(i18n::system_lang(), "Loading VectorKoja…").as_str()));
+        el.set_text_content(Some(i18n::message(i18n::system_lang(), "Loading Koja Vector…").as_str()));
     }
 }
 
@@ -452,6 +460,8 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, ctx: egui::Context, locks: Op
         recovery_store: Some(Arc::new(BrowserStore { locks })),
         // File → Print: the browser's print dialog.
         print: Some(Box::new(BrowserPrint)),
+        // A phone: the interface a little smaller, unless UI Scaling was changed (not saved).
+        auto_zoom: crate::phone::is_phone().then(crate::phone::zoom),
         ..Default::default()
     }
 }

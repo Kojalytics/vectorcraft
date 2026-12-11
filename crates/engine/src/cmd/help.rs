@@ -17,7 +17,7 @@ pub fn app_page_url() -> String {
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(query "help.website", "Kojalytics Website", ["Help"], None, "{} → {url}", always, |_, _| url(WEBSITE_URL.into())),
-        cmd!(query "help.appPage", "VectorKoja on kojalytics.com", ["Help"], None, "{} → {url} this app's page", always, |_, _| url(app_page_url())),
+        cmd!(query "help.appPage", "Koja Vector on kojalytics.com", ["Help"], None, "{} → {url} this app's page", always, |_, _| url(app_page_url())),
         cmd!(query "help.links", "Links", [], None, "{} → {website, appPage}", always, |_, _| {
             Ok(json!({ "website": WEBSITE_URL, "appPage": app_page_url() }))
         }),

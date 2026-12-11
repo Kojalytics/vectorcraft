@@ -13,10 +13,10 @@ fn main() -> Result<(), String> {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../../assets/app-icon/vectorcraft.ico")
-        .set("ProductName", "VectorKoja")
-        .set("FileDescription", "VectorKoja vector illustration editor")
+        .set("ProductName", "Koja Vector")
+        .set("FileDescription", "Koja Vector vector illustration editor")
         .set("CompanyName", "Kojalytics")
-        .set("LegalCopyright", "Copyright (c) the VectorKoja authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Koja Vector authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "vectorcraft.exe")
         .set("InternalName", "vectorcraft");
     if let Err(e) = res.compile() {
