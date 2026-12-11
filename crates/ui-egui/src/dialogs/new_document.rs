@@ -186,12 +186,33 @@ fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
         // No heading: the top margin (14) and the empty part of the category tabs' row (30) move the
         // window.
         super::modal::drag_band(ui, ui.max_rect().top() + 44.0);
+        // A window narrower than the dialog (a phone): the presets above their details, the two
+        // scrolling together within the window.
+        let screen = ctx.content_rect();
+        if screen.width() < 700.0 {
+            let w = (screen.width() - 24.0).max(240.0);
+            // A window sizes itself to its contents: without a minimum the scroll area would stay
+            // as short as the presets and leave the details (and Create) out of reach.
+            let h = (screen.height() - 60.0).max(240.0);
+            egui::ScrollArea::vertical().id_salt("newdoc-narrow").max_height(h).min_scrolled_height(h).show(ui, |ui| {
+                ui.set_width(w);
+                egui::Frame::NONE.inner_margin(egui::Margin::same(12)).show(ui, |ui| {
+                    ui.set_width(w - 24.0);
+                    b.create |= presets(app, ui, &mut d, 1.3 * 162.0);
+                });
+                egui::Frame::NONE.fill(t.panel_darker).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
+                    ui.set_width(w - 24.0);
+                    details(app, ui, &mut d, &mut b);
+                });
+            });
+            return;
+        }
         ui.horizontal_top(|ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 22, right: 14, top: 14, bottom: 18 }).show(ui, |ui| {
                 ui.vertical(|ui| {
                     ui.set_width(640.0);
                     ui.set_min_height(HEIGHT - 32.0);
-                    b.create |= presets(app, ui, &mut d);
+                    b.create |= presets(app, ui, &mut d, HEIGHT - 110.0);
                 });
             });
             egui::Frame::NONE.fill(t.panel_darker).inner_margin(egui::Margin::same(18)).show(ui, |ui| {
@@ -208,11 +229,21 @@ fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
 
 /// The category tabs and the chosen category's preset cards: a click chooses one, a double-click
 /// also creates it (true then).
-fn presets(app: &VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
+fn presets(app: &VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog, list_h: f32) -> bool {
     let t = Tokens::get(ui.ctx());
     let names: Vec<&str> = newdoc::category_names().collect();
     let cat = names.iter().position(|n| n.eq_ignore_ascii_case(&d.str("category"))).unwrap_or(0);
-    if let Some(i) = widgets::tab_bar(ui, &names, cat) {
+    // A narrow window (a phone): the tab row swipes sideways instead of widening the dialog.
+    let picked = if ui.available_width() < 600.0 {
+        egui::ScrollArea::horizontal()
+            .id_salt("newdoc-tabs")
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+            .show(ui, |ui| widgets::tab_bar(ui, &names, cat))
+            .inner
+    } else {
+        widgets::tab_bar(ui, &names, cat)
+    };
+    if let Some(i) = picked {
         d.fields.insert("category".into(), json!(names[i]));
         // A tab opens on its first preset, so the details match its cards.
         if let Some(first) = names.get(i).and_then(|c| newdoc::category(&app.session, c)).and_then(|v| v.into_iter().next()) {
@@ -236,7 +267,7 @@ fn presets(app: &VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
         return false;
     }
     let mut create = false;
-    egui::ScrollArea::vertical().id_salt(("newdoc-presets", cat)).max_height(HEIGHT - 110.0).auto_shrink([false, false]).show(ui, |ui| {
+    egui::ScrollArea::vertical().id_salt(("newdoc-presets", cat)).max_height(list_h).auto_shrink([false, false]).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
             let (w, h, preset, units) = (d.f64("width", 0.0), d.f64("height", 0.0), d.str("preset"), unit(d));
