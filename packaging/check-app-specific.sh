@@ -13,5 +13,5 @@ for name in ("com.kojalytics.vectorcraft.yml", "com.kojalytics.vectorcraft.bundl
     manifests.append(manifest)
 for key in ("runtime", "runtime-version", "sdk", "finish-args"):
     assert manifests[0][key] == manifests[1][key], f"Flatpak manifests disagree on {key}"
-print("VectorKoja package identity ok")
+print("Koja Vector package identity ok")
 PYEOF

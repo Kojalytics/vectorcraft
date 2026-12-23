@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package VectorKoja for FreeBSD:
+# Build and package Koja Vector for FreeBSD:
 #
 #   $DIST/vectorcraft-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       vectorcraft-<version>-freebsd-x86_64/{bin, share/applications, share/icons, share/mime,
@@ -35,7 +35,7 @@ case "$(uname -m)" in
 esac
 BASENAME="vectorcraft-$VERSION-freebsd-$ARCH"
 
-echo "==> VectorKoja $VERSION for FreeBSD $ARCH"
+echo "==> Koja Vector $VERSION for FreeBSD $ARCH"
 
 if [ "$SKIP_BUILD" = 0 ]; then
   (cd "$ROOT" && cargo build --release --locked -p vectorcraft -p vectorcraft-cli)

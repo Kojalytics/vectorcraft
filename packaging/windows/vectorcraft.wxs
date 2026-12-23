@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  VectorKoja MSI (WiX Toolset v5: `dotnet tool install -g wix`, plus the UI and Util extensions:
+  Koja Vector MSI (WiX Toolset v5: `dotnet tool install -g wix`, plus the UI and Util extensions:
   `wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2`). Built by package.ps1:
 
     wix build vectorcraft.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
@@ -9,7 +9,7 @@
 
   Per-machine install with a setup wizard that names the version: Welcome, install folder (Program Files\VectorKoja by
   default, remembered for upgrades), Ready, a progress page, and a Finish page with a ticked
-  "Launch VectorKoja" box. Installs a Start Menu shortcut and an App Paths entry (so `vectorcraft`
+  "Launch Koja Vector" box. Installs a Start Menu shortcut and an App Paths entry (so `vectorcraft`
   starts from the Run dialog), plus vectorcraft-cli. A Shortcuts page after the install folder offers
   a desktop shortcut (ticked). `msiexec /qn` still installs silently, with the desktop shortcut
   unless INSTALLDESKTOPSHORTCUT="" is passed.
@@ -17,18 +17,18 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
-      Name="VectorKoja"
+      Name="Koja Vector"
       Manufacturer="Kojalytics"
       Version="$(var.Version)"
       UpgradeCode="0CB447B4-A2DE-5A16-9B71-0181E1A3C832"
       Scope="perMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Description="VectorKoja vector illustration app" Manufacturer="Kojalytics" />
+    <SummaryInformation Description="Koja Vector vector illustration app" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of VectorKoja is already installed." />
+        DowngradeErrorMessage="A newer version of Koja Vector is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="VectorcraftIcon.ico" SourceFile="$(var.IconPath)" />
@@ -48,7 +48,7 @@
       <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="Software\VectorKoja" Name="InstallDir" Type="raw" />
     </Property>
 
-    <Feature Id="Main" Title="VectorKoja" Level="1">
+    <Feature Id="Main" Title="Koja Vector" Level="1">
       <ComponentGroupRef Id="VectorcraftFiles" />
       <ComponentGroupRef Id="PdfDocumentation" />
       <ComponentRef Id="DesktopShortcut" />
@@ -100,8 +100,8 @@
     <Property Id="VectorcraftVersion" Value="$(var.DisplayVersion)" />
 
     <!-- Finish page: say where to find the app, and offer to start it (ticked by default). -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="VectorKoja $(var.DisplayVersion) is installed. You can start it any time from the Start menu." />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch VectorKoja" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Koja Vector $(var.DisplayVersion) is installed. You can start it any time from the Start menu." />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Koja Vector" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#VectorcraftExe]" />
     <!-- Runs in the wizard's own (unelevated) process, so the app starts as the user, not as admin. -->
@@ -115,8 +115,8 @@
     <ComponentGroup Id="VectorcraftFiles" Directory="INSTALLFOLDER">
       <Component Id="VectorcraftApp" Guid="617A271D-D01F-519F-AE07-D579F3F32200">
         <File Id="VectorcraftExe" Source="$(var.BinDir)\vectorcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="VectorKoja"
-              Description="VectorKoja vector illustration app" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Koja Vector"
+              Description="Koja Vector vector illustration app" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
               Icon="VectorcraftIcon.ico" IconIndex="0" />
         </File>
 
@@ -133,7 +133,7 @@
          app. A per-machine install puts it on the common desktop. `wix msi validate` reports ICE38,
          ICE43 and ICE57 for it: they take a desktop shortcut for per-user data, which it isn't here. -->
     <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="5290DDED-075B-5F37-ADC9-3D56EC12D02C" Condition="INSTALLDESKTOPSHORTCUT">
-      <Shortcut Id="DesktopShortcut" Name="VectorKoja" Description="VectorKoja vector illustration app"
+      <Shortcut Id="DesktopShortcut" Name="Koja Vector" Description="Koja Vector vector illustration app"
           Target="[#VectorcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="VectorcraftIcon.ico" IconIndex="0" />
       <RegistryValue Root="HKLM" Key="Software\VectorKoja" Name="DesktopShortcut" Value="1" Type="integer" KeyPath="yes" />
     </Component>

@@ -55,7 +55,7 @@ else
   warn "macOS: APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID incomplete; signed but not notarized"
 fi
 
-echo "==> VectorKoja $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+echo "==> Koja Vector $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
 
 # ---- build -------------------------------------------------------------------------------------
 if [ "$SKIP_BUILD" = 0 ]; then
@@ -136,6 +136,18 @@ cp "$ROOT/assets/app-icon/vectorcraft.icns" "$APP/Contents/Resources/VectorKoja.
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
   -e "s/@BUILD_SHA@/${VECTORCRAFT_BUILD_SHA:-unknown}/g" \
   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+# Finder, the Dock and Launchpad show the app's name; the bundle keeps its one-word file name.
+SHOWN="$(plutil -extract CFBundleDisplayName raw -o - "$APP/Contents/Info.plist")"
+FILE_NAME="$(basename "$APP" .app)"
+if [ "$SHOWN" != "$FILE_NAME" ]; then
+  plutil -replace CFBundleDisplayName -string "$FILE_NAME" "$APP/Contents/Info.plist"
+  plutil -replace LSHasLocalizedDisplayName -bool true "$APP/Contents/Info.plist"
+  for l in en de es fr it nl pt pt-BR pl cs hu tr ru ja ko zh-Hans zh-Hant; do
+    mkdir -p "$APP/Contents/Resources/$l.lproj"
+    printf '"CFBundleDisplayName" = "%s";\n"CFBundleName" = "%s";\n' "$SHOWN" "$SHOWN" \
+      >"$APP/Contents/Resources/$l.lproj/InfoPlist.strings"
+  done
+fi
 plutil -lint "$APP/Contents/Info.plist"
 printf 'APPL????' >"$APP/Contents/PkgInfo"
 # The licences of the craft-fonts fonts embedded in the binary (release builds).
@@ -168,7 +180,7 @@ cp "$HERE/dmg/DS_Store" "$STAGE/.DS_Store"
 rm -f "$DMG"
 # `hdiutil create -srcfolder` writes the files as they are. `makehybrid -hfs` gave every file a
 # com.apple.FinderInfo, which `codesign --verify --strict` rejects as "Finder information, or
-# similar detritus" on the app in the image and on a copy installed from it (#1085, as PdfKoja's
+# similar detritus" on the app in the image and on a copy installed from it (#1085, as Koja PDF's
 # Kojalytics/pdfcraft#823). `create` attaches a device while it copies, which fails now and then on
 # CI runners ("Resource busy"), so it gets a few tries. The volume name has no version: .DS_Store
 # finds the background through an alias that includes it.
@@ -185,7 +197,7 @@ hdiutil_retry() {
     sleep $((attempt * 10))
   done
 }
-hdiutil_retry create create -srcfolder "$STAGE" -volname "VectorKoja" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG"
+hdiutil_retry create create -srcfolder "$STAGE" -volname "Koja Vector" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG"
 sign "$DMG"
 codesign --verify --strict --verbose=2 "$DMG"
 # The app inside the image must still pass --strict, so a makehybrid-style regression can't ship.
