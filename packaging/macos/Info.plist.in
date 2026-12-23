@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>VectorKoja</string>
+  <string>Koja Vector</string>
   <key>CFBundleName</key>
-  <string>VectorKoja</string>
+  <string>Koja Vector</string>
   <key>CFBundleExecutable</key>
   <string>VectorKoja</string>
   <key>CFBundleIdentifier</key>
@@ -43,23 +43,23 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the VectorKoja authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Koja Vector authors. MIT OR Apache-2.0.</string>
 
   <!-- Every format File › Open reads (OPEN_EXTS in crates/engine/src/cmd/fileio/mod.rs; a test in
-       apps/vectorcraft checks this list), so Finder offers VectorKoja for them (Open With,
-       double-click, Dock drop). VectorKoja owns its own formats; for the others it is an
+       apps/vectorcraft checks this list), so Finder offers Koja Vector for them (Open With,
+       double-click, Dock drop). Koja Vector owns its own formats; for the others it is an
        alternate, so it doesn't take over another app's files. The app isn't NSDocument-based (no
        NSDocumentClass): it opens these files itself (apps/vectorcraft/src/open_documents.rs). -->
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
-      <key>CFBundleTypeName</key><string>VectorKoja Document</string>
+      <key>CFBundleTypeName</key><string>Koja Vector Document</string>
       <key>LSItemContentTypes</key><array><string>com.kojalytics.vectorcraft.document</string></array>
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Owner</string>
     </dict>
     <dict>
-      <key>CFBundleTypeName</key><string>VectorKoja Template</string>
+      <key>CFBundleTypeName</key><string>Koja Vector Template</string>
       <key>CFBundleTypeExtensions</key><array><string>vctemplate</string></array>
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Owner</string>
@@ -118,21 +118,21 @@
     </dict>
   </array>
 
-  <!-- VectorKoja's own format (.drawcraft is its name from before the rename). -->
+  <!-- Koja Vector's own format (.drawcraft is its name from before the rename). -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>com.kojalytics.vectorcraft.document</string>
       <key>UTTypeDescription</key>
-      <string>VectorKoja Document</string>
+      <string>Koja Vector Document</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.image</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>VectorKoja</string>
+      <string>Koja Vector</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
